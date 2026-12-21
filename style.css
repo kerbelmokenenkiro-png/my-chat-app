@@ -9,20 +9,27 @@
 html, body {
   background: #0e1621;
   color: #fff;
-  height: 100vh;
-  overflow: hidden;
   width: 100%;
+  height: 100%;
+  overflow: hidden;
 }
 
 .screen {
-  display: flex;
-  flex-direction: column;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   height: 100vh;
+  height: 100dvh;
   width: 100%;
   max-width: 500px;
   margin: 0 auto;
-  padding: 12px;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
+  background: #0e1621;
 }
 
 .hidden {
@@ -33,6 +40,7 @@ html, body {
 #auth-screen {
   justify-content: center;
   gap: 10px;
+  overflow-y: auto;
 }
 
 #auth-screen h1 {
@@ -53,6 +61,7 @@ html, body {
   color: #fff;
   font-size: 15px;
   outline: none;
+  flex-shrink: 0;
 }
 
 #auth-screen button,
@@ -65,6 +74,7 @@ html, body {
   color: #fff;
   font-size: 16px;
   margin-top: 2px;
+  flex-shrink: 0;
 }
 
 #auth-screen button.secondary {
@@ -132,7 +142,8 @@ html, body {
 }
 
 .tab-content {
-  flex: 1;
+  flex: 1 1 0%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -150,11 +161,13 @@ html, body {
 }
 
 .list {
-  flex: 1;
+  flex: 1 1 0%;
+  min-height: 0;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  padding-bottom: 6px;
 }
 
 .list-item {
@@ -164,6 +177,7 @@ html, body {
   padding: 10px;
   background: #17212b;
   border-radius: 10px;
+  flex-shrink: 0;
 }
 
 .avatar {
@@ -222,6 +236,8 @@ html, body {
   padding: 16px;
   background: #17212b;
   border-radius: 12px;
+  overflow-y: auto;
+  flex: 1;
 }
 
 .profile-email {
@@ -250,6 +266,7 @@ html, body {
   padding: 8px 12px;
   border-radius: 8px;
   font-size: 14px;
+  flex-shrink: 0;
 }
 
 #chat-title {
@@ -261,7 +278,8 @@ html, body {
 }
 
 .messages {
-  flex: 1;
+  flex: 1 1 0%;
+  min-height: 0;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -276,6 +294,7 @@ html, body {
   font-size: 15px;
   word-wrap: break-word;
   line-height: 1.4;
+  flex-shrink: 0;
 }
 
 .bubble.mine {
@@ -306,10 +325,12 @@ html, body {
   gap: 8px;
   padding-top: 8px;
   flex-shrink: 0;
+  background: #0e1621;
 }
 
 #msg-input {
   flex: 1;
+  min-width: 0;
   padding: 12px;
   border: none;
   border-radius: 8px;
@@ -326,4 +347,5 @@ html, body {
   background: #2ea6ff;
   color: #fff;
   font-size: 15px;
+  flex-shrink: 0;
 }
