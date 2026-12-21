@@ -2,27 +2,69 @@
 <html lang="am">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>የኔ ቻት</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- Login / Register ገጽ -->
+  <!-- 1. Auth ገጽ -->
   <div id="auth-screen" class="screen">
     <h1>የኔ ቻት</h1>
+
+    <input id="name" type="text" placeholder="ሙሉ ስም (ለመመዝገብ)" />
+    <input id="phone" type="tel" placeholder="ስልክ ቁጥር (09...)" />
     <input id="email" type="email" placeholder="ኢሜይል" autocomplete="email" />
     <input id="password" type="password" placeholder="የይለፍ ቃል (6+ ፊደል)" autocomplete="current-password" />
+
     <button id="login-btn">ግባ</button>
     <button id="register-btn" class="secondary">አዲስ አካውንት ክፈት</button>
     <p id="auth-msg" class="msg"></p>
   </div>
 
-  <!-- Chat ገጽ -->
+  <!-- 2. ዋና ገጽ (Tabs) -->
+  <div id="main-screen" class="screen hidden">
+    <div class="top-bar">
+      <span id="user-display-name">...</span>
+      <button id="logout-btn">ውጣ</button>
+    </div>
+
+    <div class="tabs">
+      <button id="tab-btn-chats" class="tab active">ቻቶች</button>
+      <button id="tab-btn-users" class="tab">ሰዎች</button>
+      <button id="tab-btn-profile" class="tab">ፕሮፋይል</button>
+    </div>
+
+    <!-- ቻቶች Tab -->
+    <div id="tab-chats" class="tab-content">
+      <button id="open-global-btn" class="global-btn">🌍 የጋራ ቻት (ሁሉም ሰው)</button>
+      <div id="chat-list" class="list"></div>
+    </div>
+
+    <!-- ሰዎች Tab -->
+    <div id="tab-users" class="tab-content hidden">
+      <input id="search-users" type="text" placeholder="በስም፣ በስልክ ወይም በኢሜይል ፈልግ..." class="search-input" />
+      <div id="user-list" class="list"></div>
+    </div>
+
+    <!-- ፕሮፋይል Tab -->
+    <div id="tab-profile" class="tab-content hidden">
+      <div class="profile-box">
+        <div id="profile-avatar" class="avatar large">?</div>
+        <p id="profile-email" class="profile-email"></p>
+        <input id="profile-name" type="text" placeholder="ስም" />
+        <input id="profile-phone" type="tel" placeholder="ስልክ ቁጥር" />
+        <button id="save-profile-btn">አስቀምጥ</button>
+        <p id="profile-msg" class="msg"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Chat ገጽ -->
   <div id="chat-screen" class="screen hidden">
     <div class="chat-header">
-      <span id="user-email"></span>
-      <button id="logout-btn">ውጣ</button>
+      <button id="back-btn">‹ ተመለስ</button>
+      <span id="chat-title">ቻት</span>
     </div>
     <div id="messages" class="messages"></div>
     <div class="chat-input">
