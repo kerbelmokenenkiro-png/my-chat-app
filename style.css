@@ -20,12 +20,12 @@ html, body {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 100vh;
-  height: 100dvh;
+  height: auto !important;
+  max-height: 100% !important;
   width: 100%;
   max-width: 500px;
   margin: 0 auto;
-  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
