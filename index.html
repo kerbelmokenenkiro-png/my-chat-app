@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>የኔ ቻት</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Login / Register ገጽ -->
+  <div id="auth-screen" class="screen">
+    <h1>የኔ ቻት</h1>
+    <input id="email" type="email" placeholder="ኢሜይል" autocomplete="email" />
+    <input id="password" type="password" placeholder="የይለፍ ቃል (6+ ፊደል)" autocomplete="current-password" />
+    <button id="login-btn">ግባ</button>
+    <button id="register-btn" class="secondary">አዲስ አካውንት ክፈት</button>
+    <p id="auth-msg" class="msg"></p>
+  </div>
+
+  <!-- Chat ገጽ -->
+  <div id="chat-screen" class="screen hidden">
+    <div class="chat-header">
+      <span id="user-email"></span>
+      <button id="logout-btn">ውጣ</button>
+    </div>
+    <div id="messages" class="messages"></div>
+    <div class="chat-input">
+      <input id="msg-input" type="text" placeholder="መልእክት ጻፍ..." />
+      <button id="send-btn">ላክ</button>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

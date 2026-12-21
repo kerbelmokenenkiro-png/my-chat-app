@@ -1,0 +1,161 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: sans-serif;
+}
+
+body {
+  background: #0e1621;
+  color: #fff;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 16px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Auth ገጽ */
+#auth-screen {
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+#auth-screen h1 {
+  font-size: 26px;
+  margin-bottom: 10px;
+}
+
+#auth-screen input {
+  width: 100%;
+  max-width: 320px;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: #1c2733;
+  color: #fff;
+  font-size: 15px;
+  outline: none;
+}
+
+#auth-screen button {
+  width: 100%;
+  max-width: 320px;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: #2ea6ff;
+  color: #fff;
+  font-size: 16px;
+  margin-top: 4px;
+}
+
+#auth-screen button.secondary {
+  background: #1c2733;
+  color: #2ea6ff;
+}
+
+.msg {
+  color: #ff6b6b;
+  font-size: 14px;
+  margin-top: 8px;
+  text-align: center;
+  max-width: 320px;
+  word-wrap: break-word;
+}
+
+/* Chat ገጽ */
+.chat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  background: #17212b;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+.chat-header span {
+  font-size: 13px;
+  color: #a0a0a0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#logout-btn {
+  background: #ff4d4d;
+  color: #fff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+.bubble {
+  max-width: 80%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 15px;
+  word-wrap: break-word;
+  line-height: 1.4;
+}
+
+.bubble.mine {
+  align-self: flex-end;
+  background: #2b5278;
+}
+
+.bubble.theirs {
+  align-self: flex-start;
+  background: #182533;
+}
+
+.bubble .sender {
+  font-size: 11px;
+  color: #7aa7d1;
+  margin-bottom: 4px;
+}
+
+.chat-input {
+  display: flex;
+  gap: 8px;
+  padding-top: 10px;
+}
+
+#msg-input {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: #1c2733;
+  color: #fff;
+  font-size: 15px;
+  outline: none;
+}
+
+#send-btn {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #2ea6ff;
+  color: #fff;
+  font-size: 15px;
+}
