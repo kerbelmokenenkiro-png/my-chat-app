@@ -25,6 +25,7 @@ const loginBtn = document.getElementById("login-btn");
 const registerBtn = document.getElementById("register-btn");
 const authMsg = document.getElementById("auth-msg");
 
+const topAvatar = document.getElementById("top-avatar");
 const userDisplayName = document.getElementById("user-display-name");
 const logoutBtn = document.getElementById("logout-btn");
 
@@ -40,7 +41,8 @@ const chatListEl = document.getElementById("chat-list");
 const searchUsersEl = document.getElementById("search-users");
 const userListEl = document.getElementById("user-list");
 
-const profileAvatar = document.getElementById("profile-avatar");
+const profileAvatarWrap = document.getElementById("profile-avatar-wrap");
+const profileImgInput = document.getElementById("profile-img-input");
 const profileEmail = document.getElementById("profile-email");
 const profileName = document.getElementById("profile-name");
 const profilePhone = document.getElementById("profile-phone");
@@ -48,8 +50,11 @@ const saveProfileBtn = document.getElementById("save-profile-btn");
 const profileMsg = document.getElementById("profile-msg");
 
 const backBtn = document.getElementById("back-btn");
+const chatTitleAvatar = document.getElementById("chat-title-avatar");
 const chatTitle = document.getElementById("chat-title");
 const messagesEl = document.getElementById("messages");
+const imgBtn = document.getElementById("img-btn");
+const chatImgInput = document.getElementById("chat-img-input");
 const msgInput = document.getElementById("msg-input");
 const sendBtn = document.getElementById("send-btn");
 
@@ -59,7 +64,7 @@ let allUsers = [];
 let unsubChats = null;
 let unsubUsers = null;
 let unsubMessages = null;
-let activeChat = null; // { type: "global" } or { type: "private", chatId, otherUser }
+let activeChat = null;
 
 // Helpers
 function initialOf(name) {
@@ -67,16 +72,19 @@ function initialOf(name) {
   return name.trim().charAt(0).toUpperCase();
 }
 
+function renderAvatarElement(el, userObj) {
+  if (!el) return;
+  if (userObj && userObj.photoURL) {
+    el.innerHTML = `<img src="${userObj.photoURL}" alt="avatar" />`;
+  } else {
+    el.textContent = initialOf(userObj ? userObj.name : "?");
+  }
+}
+
 function formatTime(ts) {
   if (!ts) return "";
   const d = new Date(ts);
   return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-}
-
-function formatDate(ts) {
-  if (!ts) return "";
-  const d = new Date(ts);
-  return d.toLocaleDateString([], { month: "short", day: "numeric" });
 }
 
 function makePrivateChatId(uid1, uid2) {
@@ -122,6 +130,37 @@ function switchTab(tab) {
   }
 }
 
+// Image compression -> Base64
+function compressImage(file, maxSize, quality = 0.7) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width;
+        let h = img.height;
+        if (w > h && w > maxSize) {
+          h = Math.round((h * maxSize) / w);
+          w = maxSize;
+        } else if (h >= w && h > maxSize) {
+          w = Math.round((w * maxSize) / h);
+          h = maxSize;
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
 // Auth: Register
 registerBtn.addEventListener("click", async () => {
   const name = nameEl.value.trim();
@@ -142,6 +181,7 @@ registerBtn.addEventListener("click", async () => {
       name,
       phone,
       email,
+      photoURL: "",
       createdAt: Date.now()
     });
   } catch (e) {
@@ -169,11 +209,10 @@ loginBtn.addEventListener("click", async () => {
 
 logoutBtn.addEventListener("click", () => auth.signOut());
 
-// Auth State
+// Auth state
 auth.onAuthStateChanged(async (user) => {
   unsubscribeAll();
   if (user) {
-    // Ensure user doc exists (for old accounts)
     const userRef = db.collection("users").doc(user.uid);
     const snap = await userRef.get();
     if (!snap.exists) {
@@ -183,16 +222,17 @@ auth.onAuthStateChanged(async (user) => {
         name: defaultName,
         phone: "",
         email: user.email,
+        photoURL: "",
         createdAt: Date.now()
       });
     }
 
-    // Listen to own profile
     userRef.onSnapshot((docSnap) => {
       if (!docSnap.exists) return;
       currentUserDoc = docSnap.data();
       userDisplayName.textContent = currentUserDoc.name || user.email;
-      profileAvatar.textContent = initialOf(currentUserDoc.name);
+      renderAvatarElement(topAvatar, currentUserDoc);
+      renderAvatarElement(profileAvatarWrap, currentUserDoc);
       profileEmail.textContent = user.email;
       profileName.value = currentUserDoc.name || "";
       profilePhone.value = currentUserDoc.phone || "";
@@ -210,6 +250,30 @@ auth.onAuthStateChanged(async (user) => {
     chatScreen.classList.add("hidden");
     authMsg.textContent = "";
   }
+});
+
+// Profile image upload
+profileImgInput.addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const user = auth.currentUser;
+  if (!user) return;
+
+  profileMsg.style.color = "#2ea6ff";
+  profileMsg.textContent = "ፎቶ በመጨመቅ ላይ...";
+
+  try {
+    const base64 = await compressImage(file, 220, 0.7);
+    await db.collection("users").doc(user.uid).update({
+      photoURL: base64
+    });
+    profileMsg.style.color = "#4caf50";
+    profileMsg.textContent = "ፕሮፋይል ፎቶ ተቀይሯል ✅";
+  } catch (err) {
+    profileMsg.style.color = "#ff6b6b";
+    profileMsg.textContent = "ስህተት: " + err.message;
+  }
+  e.target.value = "";
 });
 
 // Profile save
@@ -243,7 +307,7 @@ tabBtnChats.addEventListener("click", () => switchTab("chats"));
 tabBtnUsers.addEventListener("click", () => switchTab("users"));
 tabBtnProfile.addEventListener("click", () => switchTab("profile"));
 
-// Listen to Users directory
+// Users directory
 function listenUsers() {
   if (unsubUsers) unsubUsers();
   unsubUsers = db.collection("users").onSnapshot((snap) => {
@@ -255,6 +319,7 @@ function listenUsers() {
       }
     });
     renderUsers();
+    renderChatListFromCurrent();
   });
 }
 
@@ -282,7 +347,7 @@ function renderUsers() {
 
     const av = document.createElement("div");
     av.className = "avatar";
-    av.textContent = initialOf(u.name);
+    renderAvatarElement(av, u);
 
     const info = document.createElement("div");
     info.className = "info";
@@ -292,9 +357,7 @@ function renderUsers() {
     item.appendChild(av);
     item.appendChild(info);
 
-    item.addEventListener("click", () => {
-      openPrivateChat(u);
-    });
+    item.addEventListener("click", () => openPrivateChat(u));
 
     userListEl.appendChild(item);
   });
@@ -302,7 +365,9 @@ function renderUsers() {
 
 searchUsersEl.addEventListener("input", renderUsers);
 
-// Listen to private chat list
+// Chats list
+let currentChatsCache = [];
+
 function listenChats() {
   if (unsubChats) unsubChats();
   const user = auth.currentUser;
@@ -311,27 +376,29 @@ function listenChats() {
   unsubChats = db.collection("chats")
     .where("participants", "array-contains", user.uid)
     .onSnapshot((snap) => {
-      const chats = [];
-      snap.forEach((doc) => chats.push({ id: doc.id, ...doc.data() }));
-      chats.sort((a, b) => (b.lastMessageAt || 0) - (a.lastMessageAt || 0));
-      renderChatList(chats);
+      currentChatsCache = [];
+      snap.forEach((doc) => currentChatsCache.push({ id: doc.id, ...doc.data() }));
+      currentChatsCache.sort((a, b) => (b.lastMessageAt || 0) - (a.lastMessageAt || 0));
+      renderChatListFromCurrent();
     });
 }
 
-function renderChatList(chats) {
+function renderChatListFromCurrent() {
   chatListEl.innerHTML = "";
-  if (chats.length === 0) {
+  if (currentChatsCache.length === 0) {
     chatListEl.innerHTML = `<p style="color:#a0a0a0;text-align:center;padding:16px;">ገና የግል ቻት የለም። ከ“ሰዎች” ትር ሰው ምረጥ።</p>`;
     return;
   }
 
   const myUid = auth.currentUser.uid;
 
-  chats.forEach((chat) => {
+  currentChatsCache.forEach((chat) => {
     const otherUid = chat.participants.find((id) => id !== myUid);
+    const knownUser = allUsers.find((u) => u.uid === otherUid);
     const otherUser = {
       uid: otherUid,
-      name: (chat.names && chat.names[otherUid]) || "ተጠቃሚ"
+      name: (knownUser && knownUser.name) || (chat.names && chat.names[otherUid]) || "ተጠቃሚ",
+      photoURL: (knownUser && knownUser.photoURL) || (chat.photos && chat.photos[otherUid]) || ""
     };
 
     const item = document.createElement("div");
@@ -339,7 +406,7 @@ function renderChatList(chats) {
 
     const av = document.createElement("div");
     av.className = "avatar";
-    av.textContent = initialOf(otherUser.name);
+    renderAvatarElement(av, otherUser);
 
     const info = document.createElement("div");
     info.className = "info";
@@ -354,40 +421,38 @@ function renderChatList(chats) {
     item.appendChild(info);
     item.appendChild(time);
 
-    item.addEventListener("click", () => {
-      openPrivateChat(otherUser);
-    });
+    item.addEventListener("click", () => openPrivateChat(otherUser));
 
     chatListEl.appendChild(item);
   });
 }
 
-// Open Global Chat
+// Open chats
 openGlobalBtn.addEventListener("click", () => {
   activeChat = { type: "global" };
   chatTitle.textContent = "🌍 የጋራ ቻት";
+  renderAvatarElement(chatTitleAvatar, { name: "G" });
   showChatScreen();
   loadGlobalMessages();
 });
 
-// Open Private Chat
 function openPrivateChat(otherUser) {
   const myUid = auth.currentUser.uid;
   const chatId = makePrivateChatId(myUid, otherUser.uid);
   activeChat = { type: "private", chatId, otherUser };
   chatTitle.textContent = otherUser.name || "ቻት";
+  renderAvatarElement(chatTitleAvatar, otherUser);
   showChatScreen();
   loadPrivateMessages(chatId);
 }
 
-// Back button
 backBtn.addEventListener("click", () => {
   if (unsubMessages) { unsubMessages(); unsubMessages = null; }
   activeChat = null;
   showMainScreen();
 });
 
-// Load Global Messages
+// Messages
 function loadGlobalMessages() {
   if (unsubMessages) unsubMessages();
   unsubMessages = db.collection("globalMessages")
@@ -396,13 +461,13 @@ function loadGlobalMessages() {
       messagesEl.innerHTML = "";
       snap.forEach((doc) => {
         const data = doc.data();
-        renderBubble(data, data.uid === auth.currentUser.uid);
+        const isMine = data.uid === auth.currentUser.uid;
+        renderBubble(data, isMine, doc.ref);
       });
       messagesEl.scrollTop = messagesEl.scrollHeight;
     });
 }
 
-// Load Private Messages
 function loadPrivateMessages(chatId) {
   if (unsubMessages) unsubMessages();
   unsubMessages = db.collection("chats")
@@ -413,13 +478,14 @@ function loadPrivateMessages(chatId) {
       messagesEl.innerHTML = "";
       snap.forEach((doc) => {
         const data = doc.data();
-        renderBubble(data, data.senderUid === auth.currentUser.uid);
+        const isMine = data.senderUid === auth.currentUser.uid;
+        renderBubble(data, isMine, doc.ref);
       });
       messagesEl.scrollTop = messagesEl.scrollHeight;
     });
 }
 
-function renderBubble(data, isMine) {
+function renderBubble(data, isMine, docRef) {
   const bubble = document.createElement("div");
   bubble.className = "bubble " + (isMine ? "mine" : "theirs");
 
@@ -430,19 +496,51 @@ function renderBubble(data, isMine) {
     bubble.appendChild(senderDiv);
   }
 
-  const textDiv = document.createElement("div");
-  textDiv.textContent = data.text;
-  bubble.appendChild(textDiv);
+  if (data.image) {
+    const img = document.createElement("img");
+    img.src = data.image;
+    img.className = "chat-img";
+    img.alt = "image";
+    bubble.appendChild(img);
+  }
+
+  if (data.text) {
+    const textDiv = document.createElement("div");
+    textDiv.className = "msg-text";
+    textDiv.textContent = data.text;
+    bubble.appendChild(textDiv);
+  }
+
+  const meta = document.createElement("div");
+  meta.className = "meta";
+
+  if (isMine && docRef) {
+    const delBtn = document.createElement("button");
+    delBtn.className = "del-btn";
+    delBtn.textContent = "🗑";
+    delBtn.title = "ሰርዝ";
+    delBtn.addEventListener("click", async () => {
+      if (confirm("ይህን መልእክት ይሰረዝ?")) {
+        try {
+          await docRef.delete();
+        } catch (e) {
+          alert("ማሰረዝ አልተቻለም: " + e.message);
+        }
+      }
+    });
+    meta.appendChild(delBtn);
+  }
 
   const timeDiv = document.createElement("div");
   timeDiv.className = "time";
   timeDiv.textContent = formatTime(data.createdAt);
-  bubble.appendChild(timeDiv);
+  meta.appendChild(timeDiv);
 
+  bubble.appendChild(meta);
   messagesEl.appendChild(bubble);
 }
 
-// Send Message
+// Send text
 async function sendMessage() {
   const text = msgInput.value.trim();
   if (!text || !activeChat) return;
@@ -450,38 +548,75 @@ async function sendMessage() {
   if (!user) return;
 
   msgInput.value = "";
+  await pushMessage({ text });
+}
+
+// Send image
+imgBtn.addEventListener("click", () => chatImgInput.click());
+
+chatImgInput.addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file || !activeChat) return;
+
+  const sendBtnEl = sendBtn;
+  sendBtnEl.disabled = true;
+  sendBtnEl.textContent = "...";
+
+  try {
+    const base64 = await compressImage(file, 550, 0.6);
+    await pushMessage({ text: "", image: base64 });
+  } catch (err) {
+    alert("ምስል መላክ አልተቻለም: " + err.message);
+  }
+
+  sendBtnEl.disabled = false;
+  sendBtnEl.textContent = "ላክ";
+  e.target.value = "";
+});
+
+async function pushMessage({ text, image }) {
+  const user = auth.currentUser;
+  if (!user || !activeChat) return;
 
   const senderName = (currentUserDoc && currentUserDoc.name) || user.email;
+  const senderPhoto = (currentUserDoc && currentUserDoc.photoURL) || "";
+  const createdAt = Date.now();
 
   try {
     if (activeChat.type === "global") {
       await db.collection("globalMessages").add({
-        text,
+        text: text || "",
+        image: image || "",
         uid: user.uid,
         senderName,
-        createdAt: Date.now()
+        senderPhoto,
+        createdAt
       });
     } else if (activeChat.type === "private") {
       const { chatId, otherUser } = activeChat;
       const myUid = user.uid;
 
-      // Update parent chat doc
       await db.collection("chats").doc(chatId).set({
         participants: [myUid, otherUser.uid],
         names: {
           [myUid]: senderName,
-          [otherUser.uid]: otherUser.name
+          [otherUser.uid]: otherUser.name || "ተጠቃሚ"
         },
-        lastMessage: text,
-        lastMessageAt: Date.now()
+        photos: {
+          [myUid]: senderPhoto,
+          [otherUser.uid]: otherUser.photoURL || ""
+        },
+        lastMessage: image ? "📷 ምስል" : text,
+        lastMessageAt: createdAt
       }, { merge: true });
 
-      // Add message
       await db.collection("chats").doc(chatId).collection("messages").add({
-        text,
+        text: text || "",
+        image: image || "",
         senderUid: myUid,
         senderName,
-        createdAt: Date.now()
+        senderPhoto,
+        createdAt
       });
     }
   } catch (e) {
@@ -493,3 +628,15 @@ sendBtn.addEventListener("click", sendMessage);
 msgInput.addEventListener("keypress", (e) => {
   if (e.key === "Enter") sendMessage();
 });
+
+// Fix screen height for mobile keyboard
+function updateAppHeight() {
+  const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  document.documentElement.style.setProperty("--app-height", h + "px");
+}
+window.addEventListener("resize", updateAppHeight);
+window.addEventListener("orientationchange", updateAppHeight);
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", updateAppHeight);
+}
+updateAppHeight();
