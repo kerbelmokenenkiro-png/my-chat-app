@@ -12,12 +12,14 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 
+// PWA Service Worker
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    navigator.serviceWorker.register("sw.js?v=3").catch(() => {});
   });
 }
 
+// Elements
 const authScreen = document.getElementById("auth-screen");
 const mainScreen = document.getElementById("main-screen");
 const chatScreen = document.getElementById("chat-screen");
@@ -58,7 +60,6 @@ const chatTitleAvatar = document.getElementById("chat-title-avatar");
 const chatTitle = document.getElementById("chat-title");
 const chatStatus = document.getElementById("chat-status");
 const messagesEl = document.getElementById("messages");
-const imgBtn = document.getElementById("img-btn");
 const micBtn = document.getElementById("mic-btn");
 const chatImgInput = document.getElementById("chat-img-input");
 const msgInput = document.getElementById("msg-input");
@@ -68,6 +69,7 @@ const imgViewer = document.getElementById("img-viewer");
 const viewerImg = document.getElementById("viewer-img");
 const closeViewer = document.getElementById("close-viewer");
 
+// State
 let currentUserDoc = null;
 let allUsers = [];
 let unsubChats = null;
@@ -81,6 +83,7 @@ let audioChunks = [];
 let recordingStartTime = 0;
 let recordingTimer = null;
 
+// Helpers
 function initialOf(name) {
   if (!name) return "?";
   return name.trim().charAt(0).toUpperCase();
@@ -156,6 +159,7 @@ function switchTab(tab) {
   }
 }
 
+// Image compression -> Base64
 function compressImage(file, maxSize, quality = 0.7) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -195,6 +199,7 @@ function blobToBase64(blob) {
   });
 }
 
+// Auth: Register
 registerBtn.addEventListener("click", async () => {
   const name = nameEl.value.trim();
   const phone = phoneEl.value.trim();
@@ -224,6 +229,7 @@ registerBtn.addEventListener("click", async () => {
   }
 });
 
+// Auth: Login
 loginBtn.addEventListener("click", async () => {
   const email = emailEl.value.trim();
   const password = passwordEl.value.trim();
@@ -316,6 +322,7 @@ auth.onAuthStateChanged(async (user) => {
   }
 });
 
+// Profile Image Upload
 profileImgInput.addEventListener("change", async (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -337,6 +344,7 @@ profileImgInput.addEventListener("change", async (e) => {
   e.target.value = "";
 });
 
+// Profile Save
 saveProfileBtn.addEventListener("click", async () => {
   const user = auth.currentUser;
   if (!user) return;
@@ -362,10 +370,12 @@ saveProfileBtn.addEventListener("click", async () => {
   }
 });
 
+// Tabs
 tabBtnChats.addEventListener("click", () => switchTab("chats"));
 tabBtnUsers.addEventListener("click", () => switchTab("users"));
 tabBtnProfile.addEventListener("click", () => switchTab("profile"));
 
+// Users Directory
 function listenUsers() {
   if (unsubUsers) unsubUsers();
   unsubUsers = db.collection("users").onSnapshot((snap) => {
@@ -422,6 +432,7 @@ function renderUsers() {
 
 searchUsersEl.addEventListener("input", renderUsers);
 
+// Private Chats List
 let currentChatsCache = [];
 
 function listenChats() {
@@ -484,6 +495,7 @@ function renderChatListFromCurrent() {
   });
 }
 
+// Open Private Chat
 function openPrivateChat(otherUser) {
   const myUid = auth.currentUser.uid;
   const chatId = makePrivateChatId(myUid, otherUser.uid);
@@ -497,8 +509,8 @@ function openPrivateChat(otherUser) {
 }
 
 function updateChatStatusUI(otherUser) {
-  if (!otherUser) {
-    chatStatus.textContent = "";
+  if (!chatStatus || !otherUser) {
+    if (chatStatus) chatStatus.textContent = "";
     return;
   }
   if (otherUser.typing) {
@@ -529,12 +541,13 @@ function listenActivePrivateChatDoc(chatId, otherUid) {
   });
 }
 
-backBtn.addEventListener("click", async () => {
+// Back Button (always returns immediately)
+backBtn.addEventListener("click", () => {
   if (typingTimeout) clearTimeout(typingTimeout);
-  if (activeChat && activeChat.type === "private") {
-    db.collection("chats").doc(activeChat.chatId).update({
-      [`typing.${auth.currentUser.uid}`]: false
-    }).catch(() => {});
+  if (activeChat && activeChat.type === "private" && auth.currentUser) {
+    db.collection("chats").doc(activeChat.chatId).set({
+      typing: { [auth.currentUser.uid]: false }
+    }, { merge: true }).catch(() => {});
   }
   if (unsubMessages) { unsubMessages(); unsubMessages = null; }
   if (unsubActiveChatDoc) { unsubActiveChatDoc(); unsubActiveChatDoc = null; }
@@ -542,6 +555,7 @@ backBtn.addEventListener("click", async () => {
   showMainScreen();
 });
 
+// Load Messages
 function loadPrivateMessages(chatId) {
   if (unsubMessages) unsubMessages();
   const myUid = auth.currentUser.uid;
@@ -596,6 +610,7 @@ function renderBubble(data, isMine, docRef) {
 
   if (isMine && docRef) {
     const delBtn = document.createElement("button");
+    delBtn.type = "button";
     delBtn.className = "del-btn";
     delBtn.textContent = "🗑";
     delBtn.addEventListener("click", async () => {
@@ -624,6 +639,7 @@ function renderBubble(data, isMine, docRef) {
   messagesEl.appendChild(bubble);
 }
 
+// Image Viewer
 function openImageViewer(src) {
   viewerImg.src = src;
   imgViewer.classList.remove("hidden");
@@ -639,6 +655,7 @@ imgViewer.addEventListener("click", (e) => {
   }
 });
 
+// Typing Indicator
 msgInput.addEventListener("input", () => {
   if (!activeChat || activeChat.type !== "private" || !auth.currentUser) return;
   const myUid = auth.currentUser.uid;
@@ -656,26 +673,40 @@ msgInput.addEventListener("input", () => {
   }, 1500);
 });
 
+// Send Text
 async function sendMessage() {
   const text = msgInput.value.trim();
-  if (!text || !activeChat) return;
+  if (!text) return;
+  if (!activeChat || activeChat.type !== "private") {
+    alert("እባክዎ መጀመሪያ ቻት ይክፈቱ");
+    return;
+  }
   const user = auth.currentUser;
   if (!user) return;
 
   msgInput.value = "";
   if (typingTimeout) clearTimeout(typingTimeout);
-  if (activeChat.type === "private") {
-    db.collection("chats").doc(activeChat.chatId).set({
-      typing: { [user.uid]: false }
-    }, { merge: true }).catch(() => {});
-  }
+  db.collection("chats").doc(activeChat.chatId).set({
+    typing: { [user.uid]: false }
+  }, { merge: true }).catch(() => {});
+
   await pushMessage({ text });
 }
 
-imgBtn.addEventListener("click", () => chatImgInput.click());
+sendBtn.addEventListener("click", sendMessage);
+msgInput.addEventListener("keypress", (e) => {
+  if (e.key === "Enter") sendMessage();
+});
+
+// Send Image
 chatImgInput.addEventListener("change", async (e) => {
   const file = e.target.files[0];
-  if (!file || !activeChat) return;
+  if (!file) return;
+  if (!activeChat || activeChat.type !== "private") {
+    alert("እባክዎ መጀመሪያ ቻት ይክፈቱ");
+    e.target.value = "";
+    return;
+  }
 
   sendBtn.disabled = true;
   sendBtn.textContent = "...";
@@ -690,20 +721,53 @@ chatImgInput.addEventListener("change", async (e) => {
   e.target.value = "";
 });
 
+// Voice Note Recording
 micBtn.addEventListener("click", async () => {
+  // Stop if already recording
   if (mediaRecorder && mediaRecorder.state === "recording") {
     mediaRecorder.stop();
+    return;
+  }
+
+  if (!activeChat || activeChat.type !== "private") {
+    alert("እባክዎ መጀመሪያ ቻት ይክፈቱ");
+    return;
+  }
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+    alert("ይህ አሳሽ ድምጽ መቅዳትን አይደግፍም።");
     return;
   }
 
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     audioChunks = [];
-    mediaRecorder = new MediaRecorder(stream);
+
+    const candidateTypes = [
+      "audio/webm;codecs=opus",
+      "audio/webm",
+      "audio/mp4",
+      "audio/ogg;codecs=opus"
+    ];
+    let supportedMime = "";
+    for (const type of candidateTypes) {
+      if (MediaRecorder.isTypeSupported(type)) {
+        supportedMime = type;
+        break;
+      }
+    }
+
+    if (!supportedMime) {
+      stream.getTracks().forEach((t) => t.stop());
+      alert("የድምጽ ፎርማት አልተደገፈም።");
+      return;
+    }
+
+    mediaRecorder = new MediaRecorder(stream, { mimeType: supportedMime });
     recordingStartTime = Date.now();
 
     mediaRecorder.ondataavailable = (ev) => {
-      if (ev.data.size > 0) audioChunks.push(ev.data);
+      if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
     };
 
     mediaRecorder.onstop = async () => {
@@ -715,24 +779,30 @@ micBtn.addEventListener("click", async () => {
       const duration = Date.now() - recordingStartTime;
       if (duration < 800) return;
 
-      const blob = new Blob(audioChunks, { type: "audio/webm" });
-      const base64 = await blobToBase64(blob);
-      await pushMessage({ text: "", audio: base64 });
+      try {
+        const blob = new Blob(audioChunks, { type: supportedMime });
+        const base64 = await blobToBase64(blob);
+        await pushMessage({ text: "", audio: base64 });
+      } catch (err) {
+        alert("ድምጽ መላክ አልተቻለም: " + err.message);
+      }
     };
 
-    mediaRecorder.start();
+    mediaRecorder.start(100);
     micBtn.classList.add("recording");
     micBtn.textContent = "⏹";
+
     recordingTimer = setTimeout(() => {
       if (mediaRecorder && mediaRecorder.state === "recording") {
         mediaRecorder.stop();
       }
     }, 15000);
   } catch (err) {
-    alert("ማይክሮፎን ፈቃድ አልተሰጠም: " + err.message);
+    alert("ማይክሮፎን ፈቃድ አልተሰጠም ወይም ስህተት: " + err.message);
   }
 });
 
+// Push Message to Firestore
 async function pushMessage({ text, image, audio }) {
   const user = auth.currentUser;
   if (!user || !activeChat || activeChat.type !== "private") return;
@@ -774,11 +844,7 @@ async function pushMessage({ text, image, audio }) {
   }
 }
 
-sendBtn.addEventListener("click", sendMessage);
-msgInput.addEventListener("keypress", (e) => {
-  if (e.key === "Enter") sendMessage();
-});
-
+// Screen height fix for mobile keyboard
 function updateAppHeight() {
   const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
   document.documentElement.style.setProperty("--app-height", h + "px");
