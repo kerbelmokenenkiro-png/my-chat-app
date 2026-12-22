@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0e1621">
   <link rel="manifest" href="manifest.json">
   <title>የኔ ቻት</title>
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 
@@ -22,7 +22,18 @@
     <p id="auth-msg" class="msg"></p>
   </div>
 
-  <!-- 2. ዋና ገጽ -->
+  <!-- 2. የኢሜይል ማረጋገጫ ገጽ -->
+  <div id="verify-screen" class="screen hidden">
+    <h1>ኢሜይልዎን ያረጋግጡ</h1>
+    <p id="verify-email-text" class="verify-text"></p>
+    <p class="verify-hint">ወደ ኢሜይልዎ የማረጋገጫ ሊንክ ልከናል። ሊንኩን ተጭነው ከዚያ “አረጋገጥኩ” ይጫኑ። Spam / Promotions ፎልደርንም ይመልከቱ።</p>
+    <button type="button" id="verify-check-btn">አረጋገጥኩ (እንደገና ፈትን)</button>
+    <button type="button" id="verify-resend-btn" class="secondary">እንደገና ላክ</button>
+    <button type="button" id="verify-logout-btn" class="secondary">ውጣ</button>
+    <p id="verify-msg" class="msg"></p>
+  </div>
+
+  <!-- 3. ዋና ገጽ -->
   <div id="main-screen" class="screen hidden">
     <div class="top-bar">
       <div class="top-user">
@@ -38,14 +49,17 @@
       <button type="button" id="tab-btn-profile" class="tab">ፕሮፋይል</button>
     </div>
 
-    <!-- ቻቶች (የግል ቻት ብቻ) -->
+    <!-- ቻቶች -->
     <div id="tab-chats" class="tab-content">
       <div id="chat-list" class="list"></div>
     </div>
 
-    <!-- ሰዎች -->
+    <!-- ሰዎች (በትክክለኛ ስልክ/ኢሜይል ብቻ መፈለግ) -->
     <div id="tab-users" class="tab-content hidden">
-      <input id="search-users" type="text" placeholder="በስም፣ በስልክ ወይም በኢሜይል ፈልግ..." class="search-input" />
+      <div class="search-row">
+        <input id="search-users" type="text" placeholder="የስልክ ቁጥር ወይም ኢሜይል ጻፍ..." class="search-input" />
+        <button type="button" id="search-users-btn" class="search-btn">ፈልግ</button>
+      </div>
       <div id="user-list" class="list"></div>
     </div>
 
@@ -59,14 +73,14 @@
         <input id="profile-img-input" type="file" accept="image/*" hidden />
         <p id="profile-email" class="profile-email"></p>
         <input id="profile-name" type="text" placeholder="ስም" />
-        <input id="profile-phone" type="tel" placeholder="ስልክ ቁጥር" />
+        <input id="profile-phone" type="tel" placeholder="ስልክ ቁጥር (09...)" />
         <button type="button" id="save-profile-btn">አስቀምጥ</button>
         <p id="profile-msg" class="msg"></p>
       </div>
     </div>
   </div>
 
-  <!-- 3. Chat ገጽ -->
+  <!-- 4. Chat ገጽ -->
   <div id="chat-screen" class="screen hidden">
     <div class="chat-header">
       <button type="button" id="back-btn">‹ ተመለስ</button>
@@ -82,22 +96,15 @@
     <div id="messages" class="messages"></div>
 
     <div class="chat-input">
-      <!-- 🖼️ ምስል በLabel (ሁሉም ስልኮች ይሰራል) -->
       <label for="chat-img-input" id="img-btn" class="icon-btn" title="ምስል ላክ">🖼️</label>
       <input id="chat-img-input" type="file" accept="image/*" hidden />
-
-      <!-- 🎤 ድምጽ -->
       <button type="button" id="mic-btn" class="icon-btn" title="ድምጽ ቅዳ">🎤</button>
-
-      <!-- ጽሑፍ -->
       <input id="msg-input" type="text" placeholder="መልእክት ጻፍ..." />
-
-      <!-- ላክ -->
       <button type="button" id="send-btn">ላክ</button>
     </div>
   </div>
 
-  <!-- Fullscreen Image Viewer -->
+  <!-- Image Viewer -->
   <div id="img-viewer" class="img-viewer hidden">
     <button type="button" id="close-viewer">✕</button>
     <img id="viewer-img" src="" alt="preview" />
@@ -106,6 +113,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-  <script src="script.js?v=8"></script>
+  <script src="script.js?v=9"></script>
 </body>
 </html>
