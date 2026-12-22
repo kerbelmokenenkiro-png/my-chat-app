@@ -32,9 +32,25 @@ html, body {
 
 .hidden { display: none !important; }
 
-/* Auth */
-#auth-screen { justify-content: center; gap: 10px; overflow-y: auto; }
-#auth-screen h1 { font-size: 26px; text-align: center; margin-bottom: 8px; }
+/* Auth / Verify */
+#auth-screen, #verify-screen { justify-content: center; gap: 10px; overflow-y: auto; }
+#auth-screen h1, #verify-screen h1 { font-size: 26px; text-align: center; margin-bottom: 8px; }
+
+.verify-text {
+  text-align: center;
+  color: #2ea6ff;
+  font-weight: bold;
+  font-size: 15px;
+  word-break: break-all;
+}
+
+.verify-hint {
+  text-align: center;
+  color: #a0a0a0;
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 0 8px;
+}
 
 #auth-screen input,
 .search-input,
@@ -52,7 +68,8 @@ html, body {
 }
 
 #auth-screen button,
-#save-profile-btn {
+#save-profile-btn,
+#verify-check-btn {
   width: 100%;
   padding: 12px;
   border: none;
@@ -65,7 +82,19 @@ html, body {
   cursor: pointer;
 }
 
-#auth-screen button.secondary { background: #1c2733; color: #2ea6ff; }
+#auth-screen button.secondary,
+#verify-resend-btn,
+#verify-logout-btn {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: #1c2733;
+  color: #2ea6ff;
+  font-size: 15px;
+  cursor: pointer;
+}
+
 .msg { color: #ff6b6b; font-size: 13px; text-align: center; margin-top: 4px; }
 
 /* Top Bar */
@@ -99,6 +128,28 @@ html, body {
 .tab-content {
   flex: 1 1 0%; min-height: 0; display: flex;
   flex-direction: column; overflow: hidden; gap: 6px;
+}
+
+/* Search Row */
+.search-row { display: flex; gap: 6px; flex-shrink: 0; }
+.search-row .search-input { flex: 1; min-width: 0; }
+.search-btn {
+  padding: 0 14px;
+  border: none;
+  border-radius: 8px;
+  background: #2ea6ff;
+  color: #fff;
+  font-size: 14px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.hint {
+  color: #a0a0a0;
+  text-align: center;
+  padding: 20px 10px;
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 /* List */
