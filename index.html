@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>የኔ ቻት</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
@@ -22,10 +22,13 @@
     <p id="auth-msg" class="msg"></p>
   </div>
 
-  <!-- 2. ዋና ገጽ (Tabs) -->
+  <!-- 2. ዋና ገጽ -->
   <div id="main-screen" class="screen hidden">
     <div class="top-bar">
-      <span id="user-display-name">...</span>
+      <div class="top-user">
+        <div id="top-avatar" class="avatar small">?</div>
+        <span id="user-display-name">...</span>
+      </div>
       <button id="logout-btn">ውጣ</button>
     </div>
 
@@ -50,7 +53,11 @@
     <!-- ፕሮፋይል Tab -->
     <div id="tab-profile" class="tab-content hidden">
       <div class="profile-box">
-        <div id="profile-avatar" class="avatar large">?</div>
+        <div id="profile-avatar-wrap" class="avatar large">?</div>
+        <label class="upload-btn">
+          📷 ፕሮፋይል ፎቶ ቀይር
+          <input id="profile-img-input" type="file" accept="image/*" hidden />
+        </label>
         <p id="profile-email" class="profile-email"></p>
         <input id="profile-name" type="text" placeholder="ስም" />
         <input id="profile-phone" type="tel" placeholder="ስልክ ቁጥር" />
@@ -64,10 +71,17 @@
   <div id="chat-screen" class="screen hidden">
     <div class="chat-header">
       <button id="back-btn">‹ ተመለስ</button>
-      <span id="chat-title">ቻት</span>
+      <div class="chat-title-wrap">
+        <div id="chat-title-avatar" class="avatar small">?</div>
+        <span id="chat-title">ቻት</span>
+      </div>
     </div>
+
     <div id="messages" class="messages"></div>
+
     <div class="chat-input">
+      <button id="img-btn" class="icon-btn">🖼️</button>
+      <input id="chat-img-input" type="file" accept="image/*" hidden />
       <input id="msg-input" type="text" placeholder="መልእክት ጻፍ..." />
       <button id="send-btn">ላክ</button>
     </div>
@@ -76,6 +90,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-  <script src="script.js"></script>
+  <script src="script.js?v=5"></script>
 </body>
 </html>
