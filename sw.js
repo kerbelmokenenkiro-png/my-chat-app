@@ -1,4 +1,4 @@
-const CACHE_NAME = "my-chat-pwa-v3";
+const CACHE_NAME = "my-chat-pwa-v4";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
