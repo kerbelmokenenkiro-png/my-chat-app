@@ -1,11 +1,15 @@
-const CACHE_NAME = "my-chat-pwa-v1";
+const CACHE_NAME = "my-chat-pwa-v3";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(clients.claim());
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.map((k) => (k !== CACHE_NAME ? caches.delete(k) : null)))
+    ).then(() => clients.claim())
+  );
 });
 
 self.addEventListener("fetch", (event) => {
